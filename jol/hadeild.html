@@ -712,11 +712,11 @@ Skalt tú fyrireika undirvísingina, kanst tú trýsta á „Lat allar lúkur up
   /* ------------------------------------------------------------ Dagar og lásar */
   function today() { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
   function fmt(iso) { var p = iso.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]); return DAYS[dt.getDay()] + ' ' + (+p[2]) + '. ' + MONTHS[+p[1] - 1]; }
-  var ALT_KEY = 'snar-jol-hadeild-alt-2026', DONE_KEY = 'snar-jol-hadeild-done-2026', LIKE_KEY = 'snar-jol-hadeild-like-2026';
-  // Felags hjartateljari: Google Apps Script web app (sí jol/likes/LES MEG.txt). Tómur = bert goymt í kagaranum.
+  var ALT_KEY = 'snar-jol-hadeild-alt-2026', DONE_KEY = 'snar-jol-hadeild-done-2026', LIKE_KEY = 'snar-jol-hadeild-like-2026', LIKE_KAL = 'hadeild';
+  // Felags hjartateljari: Google Apps Script web app (sí jol/likes/LES MEG.txt). Sama URL til allar tríggjar kalendararnar – kal skilir tølini sundur. Tómur = bert goymt í kagaranum.
   var LIKE_API = 'https://script.google.com/macros/s/AKfycbx_Qk79EMjTWpzJ-WOhyHcWVtU-KVWWaL_pSe_MVqc0psgyJN9HRxtEM1cXoY3b06ejEg/exec', likeN = {};
   function likeText() { var n = current + 1, el = root.querySelector('#jo-like-n'); if (!LIKE_API) { el.hidden = true; return; } el.hidden = false; el.textContent = ' · ' + (likeN[n] || 0); }
-  if (LIKE_API && window.fetch) { fetch(LIKE_API, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) { likeN = o || {}; if (current >= 0) likeText(); }).catch(function () {}); }
+  if (LIKE_API && window.fetch) { fetch(LIKE_API + '?kal=' + LIKE_KAL, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) { likeN = o || {}; if (current >= 0) likeText(); }).catch(function () {}); }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   var allOpen = /[?&]alt=1/.test(location.search) || store(ALT_KEY) === '1';
   var done = {}; try { done = JSON.parse(store(DONE_KEY) || '{}'); } catch (e) {}
@@ -808,7 +808,7 @@ Skalt tú fyrireika undirvísingina, kanst tú trýsta á „Lat allar lúkur up
   root.querySelector('#jo-like').addEventListener('click', function () {
     var n = current + 1, on = !likes[n]; if (on) likes[n] = 1; else delete likes[n]; store(LIKE_KEY, JSON.stringify(likes)); this.classList.toggle('is-on', on);
     if (LIKE_API && window.fetch) { likeN[n] = Math.max(0, (likeN[n] || 0) + (on ? 1 : -1)); likeText();
-      fetch(LIKE_API + '?luka=' + n + '&op=' + (on ? 'add' : 'sub'), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) { if (o && o.tal != null) { likeN[n] = o.tal; if (current + 1 === n) likeText(); } }).catch(function () {}); }
+      fetch(LIKE_API + '?kal=' + LIKE_KAL + '&luka=' + n + '&op=' + (on ? 'add' : 'sub'), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) { if (o && o.tal != null) { likeN[n] = o.tal; if (current + 1 === n) likeText(); } }).catch(function () {}); }
     else likeText();
   });
   var altBtn = root.querySelector('#jh-alt');

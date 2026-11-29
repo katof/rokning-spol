@@ -1,0 +1,31 @@
+FELAGS HJARTATELJARI – JÓL Á SNAR 2026
+======================================
+
+"Mær dámar"-knøttarnir í grunddeild, miðdeild og hádeild senda +1/-1 til
+Apps Script-verkætlanina "Jól hjørtu" (bundin at einum Google Sheet á
+Karinas Google-konto). Allar tríggjar kalendararnar brúka sama URL;
+parametrið kal=grunddeild/middeild/hadeild skilir tølini sundur.
+
+Kotan liggur í Kode.gs her í mappuni (version 2, 29. nov. 2026).
+
+Ark í Google Sheet-inum
+- likes              hádeild    (luka, tal)
+- likes-grunddeild   grunddeild (luka, tal)
+- likes-middeild     miðdeild   (luka, tal)
+- logg               ein røð fyri hvørt trýst: tíð, kalendari, luka, broyting (+1/-1)
+
+Logg-arkið vísir, nær í desember fólk trýsta – gott til at síggja, um
+áhugin heldur fram allan mánaðin.
+
+Broyta kotuna seinni
+1. Ger broytingina í Apps Script og goym.
+2. Implementer -> Administrer implementeringer -> blýanturin
+   -> Version: "Ny version" -> Implementer.
+   IKKI "Ny implementering" – tá fært tú ein nýggjan URL.
+
+Nullstilla eftir roynd
+- Set tølini í kolonnu B aftur til 0 í arkunum og strika røðirnar í "logg".
+
+Hvat verður goymt
+- Bert tal: kalendari, lúka, tíð og broyting. Ongar IP-adressur, ongir brúkarar,
+  eingin cookie. Kagin minnist sjálvur, um tú hevur trýst (localStorage).

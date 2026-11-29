@@ -31,6 +31,11 @@
 .jm-mono { font-family: "IBM Plex Mono", Consolas, monospace; font-size: .74rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .jm-wrap { width: min(1140px, 100% - 40px); margin: 0 auto; }
 .jol .jm-btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1.5px solid var(--cyan); border-radius: 6px; background: transparent; color: var(--ink); font-family: "IBM Plex Mono", Consolas, monospace; font-size: .82rem; letter-spacing: .04em; text-decoration: none; cursor: pointer; transition: background .15s, transform .1s; }
+.jol .jm-like { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1.5px solid var(--pink); border-radius: 6px; background: transparent; color: var(--ink); font-family: "IBM Plex Mono", Consolas, monospace; font-size: .82rem; letter-spacing: .04em; cursor: pointer; }
+.jol .jm-like:hover, .jol .jm-like.is-on { background: rgba(255,143,207,.14); }
+.jm-like svg { width: 18px; height: 18px; fill: none; stroke: var(--pink); stroke-width: 2; }
+.jm-like.is-on svg { fill: var(--pink); animation: jm-pop .35s; }
+@keyframes jm-pop { 50% { transform: scale(1.4); } }
 .jol .jm-btn:hover { background: rgba(94,211,255,.14); transform: translateY(-1px); }
 .jol .jm-btn--solid { background: var(--cyan); color: #06182a; font-weight: 600; }
 .jol .jm-btn--solid:hover { background: #8ae0ff; }
@@ -572,6 +577,7 @@ document.addEventListener('DOMContentLoaded', function () {
               <details class="jm-det" id="jo-fram-det" open><summary>Framhald til 5.–6. flokk</summary><div class="jm-det__b" id="jo-fram"></div></details>
               <details class="jm-det" id="jo-laer-det"><summary>Til læraran</summary><div class="jm-det__b" id="jo-laer"></div></details>
             </div>
+            <div class="jm-part"><button class="jm-like" type="button" id="jo-like" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 15 2 11 3.5 7.5 5 4.5 9.5 4 12 7c2.5-3 7-2.5 8.5.5C22 11 19 15 12 21z"/></svg><span>Mær dámar</span><span id="jo-like-n" hidden></span></button></div>
             <div class="jm-part jm-bok" id="jo-bok" hidden><h3><svg class="jm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v14c-3-1-6-1-8 1-2-2-5-2-8-1zM12 6v14"/></svg>Til jólabókina<span class="jm-bok__stor" id="jo-bok-stor" hidden>Góð síða til bókina</span></h3><p class="jm-bok__h" id="jo-bok-h"></p><p class="jm-bok__t" id="jo-bok-t"></p><ul class="jm-bok__byrj" id="jo-bok-byrj"></ul><button class="jm-btn jm-btn--pink" type="button" id="jo-bok-print"><svg class="jm-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4v-7h16v7h-3M7 14h10v7H7z"/></svg>Prenta síðu til jólabókina</button></div>
           </div>
         </div>
@@ -887,6 +893,11 @@ aldri kann eg fulltakka tær
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
   var allOpen = /[?&]alt=1/.test(location.search) || store(ALT_KEY) === '1';
   var done = {}; try { done = JSON.parse(store(DONE_KEY) || '{}'); } catch (e) {}
+  // Felags hjartateljari: Google Apps Script (sí jol/likes/LES MEG.txt). Sama URL til allar tríggjar kalendararnar – kal skilir tølini sundur. Tómur LIKE_API = bert goymt í kagaranum.
+  var LIKE_KEY = 'snar-jol-middeild-like-2026', LIKE_KAL = 'middeild', LIKE_API = 'https://script.google.com/macros/s/AKfycbx_Qk79EMjTWpzJ-WOhyHcWVtU-KVWWaL_pSe_MVqc0psgyJN9HRxtEM1cXoY3b06ejEg/exec', likeN = {};
+  var likes = {}; try { likes = JSON.parse(store(LIKE_KEY) || '{}'); } catch (e) {}
+  function likeText() { var n = current + 1, el = root.querySelector('#jo-like-n'); if (!el) return; if (!LIKE_API) { el.hidden = true; return; } el.hidden = false; el.textContent = ' · ' + (likeN[n] || 0); }
+  if (LIKE_API && window.fetch) { fetch(LIKE_API + '?kal=' + LIKE_KAL, { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) { likeN = o || {}; if (current >= 0) likeText(); }).catch(function () {}); }
   // Ein beinleiðis leinkja (#luka-N) letur lúkuna upp í hesi vitjanini, eisini um hon enn er læst – til læraran, sum leggur til rættis.
   function unlocked(door) { return allOpen || door.peek || today() >= door.d; }
 
@@ -1031,6 +1042,7 @@ aldri kann eg fulltakka tær
     root.querySelector('#jo-fram').textContent = d.fram;
     root.querySelector('#jo-laer').textContent = d.laer;
     root.querySelector('#jo-done').textContent = done[i + 1] ? 'Merkt sum liðugt ✓ – tak merkið burtur' : 'Merk sum liðugt ✓';
+    var lk = root.querySelector('#jo-like'); lk.classList.toggle('is-on', !!likes[i + 1]); lk.setAttribute('aria-pressed', likes[i + 1] ? 'true' : 'false'); likeText();
     root.querySelector('#jo-prev').disabled = i === 0; root.querySelector('#jo-next').disabled = i === DOORS.length - 1 || !unlocked(DOORS[i + 1]);
     setupSpael(i);
     openEl.classList.add('is-on');
@@ -1042,6 +1054,12 @@ aldri kann eg fulltakka tær
   root.querySelector('#jo-prev').addEventListener('click', function () { openDoor(current - 1, true); });
   root.querySelector('#jo-next').addEventListener('click', function () { openDoor(current + 1, true); });
   root.querySelector('#jo-done').addEventListener('click', function () { var n = current + 1; if (done[n]) delete done[n]; else done[n] = 1; store(DONE_KEY, JSON.stringify(done)); renderGrid(); openDoor(current, false); });
+  root.querySelector('#jo-like').addEventListener('click', function () {
+    var n = current + 1, on = !likes[n]; if (on) likes[n] = 1; else delete likes[n]; store(LIKE_KEY, JSON.stringify(likes)); this.classList.toggle('is-on', on); this.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (LIKE_API && window.fetch) { likeN[n] = Math.max(0, (likeN[n] || 0) + (on ? 1 : -1)); likeText();
+      fetch(LIKE_API + '?kal=' + LIKE_KAL + '&luka=' + n + '&op=' + (on ? 'add' : 'sub'), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (o) { if (o && o.tal != null) { likeN[n] = o.tal; if (current + 1 === n) likeText(); } }).catch(function () {}); }
+    else likeText();
+  });
   var altBtn = root.querySelector('#jm-alt');
   function altLabel() { altBtn.textContent = allOpen ? 'Fylg døgunum' : 'Lat allar lúkur upp'; }
   altBtn.addEventListener('click', function () { allOpen = !allOpen; store(ALT_KEY, allOpen ? '1' : '0'); altLabel(); renderGrid(); if (current >= 0 && !unlocked(DOORS[current])) root.querySelector('#jo-close').click(); root.querySelector('#jm-count').textContent = allOpen ? 'Allar lúkurnar eru nú opnar, so tú kanst fyrireika undirvísingina. Trýst á „Fylg døgunum“ fyri at fara aftur til vanligu skipanina.' : 'Komandi lúkur eru aftur læstar. Lúkur frá undanfarnum skúladøgum eru framvegis tøkar.'; });
