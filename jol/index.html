@@ -112,10 +112,17 @@
 .jx-town--glim2 { animation-duration: 3.7s; animation-delay: -1.3s; }
 @keyframes jx-glim { to { opacity: .95; } }
 /* Flogfarið við útisetum á veg heim til jóla – flýgur aftanfyri kirkjutornið */
-.jx-plane { position: absolute; z-index: 0; left: 0; top: clamp(6px, 2vw, 28px); width: clamp(320px, 40vw, 600px); animation: jx-fly 46s linear infinite; will-change: transform; }
+.jx-plane { position: absolute; z-index: 0; left: 0; top: clamp(6px, 2vw, 28px); width: clamp(320px, 40vw, 600px); animation: jx-fly 16s linear 1 both, jx-lend 16s linear 1 both; will-change: transform, opacity; }
+/* 29.11.2026: flogfarið flýgur bert eina ferð og lendir aftanfyri fjøllini (í Vágum) – so steðgar alt, og gamlar teldur sleppa at hvíla. */
+.jx-plane.is-lent { display: none; }
 .jx-plane__in { animation: jx-float 4.5s ease-in-out infinite alternate; will-change: transform; }
 .jx-plane__svg { width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .35)); }
-@keyframes jx-fly { from { transform: translateX(-105%); } to { transform: translateX(var(--jol-vw, 100vw)); } }
+@keyframes jx-fly {
+  0% { transform: translate(-105%, 0) rotate(0deg); animation-timing-function: linear; }
+  50% { transform: translate(calc(var(--jol-vw, 100vw) * .26), 0) rotate(0deg); animation-timing-function: ease-in; }
+  100% { transform: translate(calc(var(--jol-vw, 100vw) * .56), min(calc(var(--jol-vw, 100vw) * .24), 440px)) rotate(3deg); }
+}
+@keyframes jx-lend { 0%, 92% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes jx-float { from { transform: translateY(-5px) rotate(-1deg); } to { transform: translateY(6px) rotate(.6deg); } }
 /* Útanfyri skermin og í fjaldum fanum steðga allar rørslur (data-anim + IntersectionObserver í skriptinum). */
 .jol .jx-off, .jol .jx-off *, .jol .jx-off::before, .jol .jx-off::after { animation-play-state: paused !important; }
@@ -868,6 +875,10 @@ body:has(.jol) footer.snar-ft .snar-ft__wave { background: #1d4f8c; }
       town.parentNode.insertBefore(glim, town.nextSibling);
     });
   }
+
+  /* ------------------------------------------------------------ Flogfarið: tá ið tað er lent, verður tað tikið burtur (eisini svevið steðgar) */
+  var plane = root.querySelector('.jx-plane');
+  if (plane) plane.addEventListener('animationend', function (e) { if (e.target === plane && e.animationName === 'jx-lend') plane.classList.add('is-lent'); });
 
   /* ------------------------------------------------------------ Rørslur steðga, tá ið tær ikki síggjast */
   if ('IntersectionObserver' in window) {
