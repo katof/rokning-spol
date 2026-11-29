@@ -436,7 +436,7 @@ body:has(.jol) footer.snar-ft .snar-ft__wave { background: #1d4f8c; }
       <a href="#kalendarar" data-tab="kal">Kalendarar</a>
       <a href="#finn" data-tab="finn">Finn jólatilfar</a>
       <a href="#jolabok" data-tab="bok">Jólabók og søga</a>
-      <a href="#funkur" data-tab="fun">Tilfar frá í fjør</a>
+      <a href="#meira" data-tab="fun">Tilfar frá í fjør</a>
       <a href="#laerari" data-tab="laer">Til læraran</a>
     </div>
   </nav>
@@ -905,7 +905,7 @@ body:has(.jol) footer.snar-ft .snar-ft__wave { background: #1d4f8c; }
     if (!root.contains(e.target)) return;
     var a = e.target.closest ? e.target.closest('a[href^="#"]') : null; if (!a) return;
     var id = a.getAttribute('href').slice(1), target = root.querySelector('#' + id); if (!target) return;
-    if (id === 'meira' && meiraFold) meiraFold.open = true;
+    if (id === 'meira' && meiraFold && !a.closest('.jx-tabs')) meiraFold.open = true;   /* faninn vísir byrjanina av partinum; bert leinkjan í toppinum letur upp */
     /* skift teig: hopp beinleiðis til byrjanina (sideinnihaldið broytist, so mjúk rulling fer skeivt) */
     var skift = tabbar && panelOf(target) && !target.closest('.is-on');
     if (tabbar && panelOf(target)) visTeig(panelOf(target));
