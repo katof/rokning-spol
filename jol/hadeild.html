@@ -711,6 +711,7 @@ Skalt tú fyrireika undirvísingina, kanst tú trýsta á „Lat allar lúkur up
 
   /* ------------------------------------------------------------ Dagar og lásar */
   function today() { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
+function jolTel(d) { try { var n = +d.d.slice(8); if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'jol/hadeild/luka-' + n, title: 'Hádeild – lúka ' + n, event: true }); } catch (e) {} }
   function fmt(iso) { var p = iso.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]); return DAYS[dt.getDay()] + ' ' + (+p[2]) + '. ' + MONTHS[+p[1] - 1]; }
   var ALT_KEY = 'snar-jol-hadeild-alt-2026', DONE_KEY = 'snar-jol-hadeild-done-2026', LIKE_KEY = 'snar-jol-hadeild-like-2026', LIKE_KAL = 'hadeild';
   // Felags hjartateljari: Google Apps Script web app (sí jol/likes/LES MEG.txt). Sama URL til allar tríggjar kalendararnar – kal skilir tølini sundur. Tómur = bert goymt í kagaranum.
@@ -763,7 +764,7 @@ Skalt tú fyrireika undirvísingina, kanst tú trýsta á „Lat allar lúkur up
   gitTa.addEventListener('input', function () { if (current < 0) return; var n = current + 1; gits[n] = gitTa.value; store(GIT_KEY, JSON.stringify(gits)); renderAftur(n, GIT[DOORS[current].lang] || GIT.fo); });
   root.querySelector('#jo-git-go').addEventListener('click', function () { if (current < 0) return; gitid[current + 1] = 1; store(GITID_KEY, JSON.stringify(gitid)); openEl.classList.remove('is-gated'); var t = root.querySelector('#jo-tx'); if (t && t.scrollIntoView) t.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
   function openDoor(i, scroll) {
-    var d = DOORS[i]; if (!d || !unlocked(d)) return;
+    var d = DOORS[i]; if (!d || !unlocked(d)) return; if (scroll) jolTel(d);
     returnHold(); current = i;
     var c = FAK[d.fak[0]][1]; openEl.style.setProperty('--c', c);
     Array.prototype.forEach.call(grid.children, function (b) { b.classList.toggle('is-open', +b.getAttribute('data-i') === i); });
@@ -939,5 +940,6 @@ Skalt tú fyrireika undirvísingina, kanst tú trýsta á „Lat allar lúkur up
   window.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) op(a.getAttribute('href').slice(1)); }, true);
 })();
 </script>
+<script data-goatcounter="https://katof.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>

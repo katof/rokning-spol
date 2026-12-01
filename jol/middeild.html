@@ -888,6 +888,7 @@ aldri kann eg fulltakka tær
 
   /* ------------------------------------------------------------ Dagar og lásar */
   function today() { var n = new Date(); return n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'); }
+function jolTel(d) { try { var n = +d.d.slice(8); if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: 'jol/middeild/luka-' + n, title: 'Miðdeild – lúka ' + n, event: true }); } catch (e) {} }
   function fmt(iso) { var p = iso.split('-'), dt = new Date(+p[0], +p[1] - 1, +p[2]); return DAYS[dt.getDay()] + ' ' + (+p[2]) + '. ' + MONTHS[+p[1] - 1]; }
   var ALT_KEY = 'snar-jol-middeild-alt-2026', DONE_KEY = 'snar-jol-middeild-done-2026';
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
@@ -1020,7 +1021,7 @@ aldri kann eg fulltakka tær
   }
   function returnHold() { Array.prototype.slice.call(root.querySelector('#jo-srctext').children).forEach(function (c) { hold.appendChild(c); }); }
   function openDoor(i, scroll) {
-    var d = DOORS[i]; if (!d || !unlocked(d)) return;
+    var d = DOORS[i]; if (!d || !unlocked(d)) return; if (scroll) jolTel(d);
     returnHold(); current = i;
     var c = FAK[d.fak[0]][1]; openEl.style.setProperty('--c', c);
     Array.prototype.forEach.call(grid.children, function (b) { b.classList.toggle('is-open', +b.getAttribute('data-i') === i); });
@@ -1253,5 +1254,6 @@ aldri kann eg fulltakka tær
   window.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('a[href^="#"]'); if (a) op(a.getAttribute('href').slice(1)); }, true);
 })();
 </script>
+<script data-goatcounter="https://katof.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
